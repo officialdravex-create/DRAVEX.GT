@@ -1,32 +1,29 @@
 /* Carga una copia local cuando el catálogo en línea no responde. */
 (async () => {
 const $ = id => document.getElementById(id);
-const catalogOrigin = "https://dravex-drops.mixedbanjo18.chatgpt.site/";
 const localCatalog = window.DRAVEX;
-const data = await new Promise(resolve => {
- const script = document.createElement("script");
- const finish = value => {
-  clearTimeout(timeout);
-  script.onload = script.onerror = null;
-  script.remove();
-  resolve(value);
- };
- const timeout = setTimeout(() => finish(localCatalog), 2500);
- script.onload = () => {
-  const candidate = window.DRAVEX;
-  finish(candidate && Array.isArray(candidate.products) && Array.isArray(candidate.drops)
-   && Array.isArray(candidate.featured) ? candidate : localCatalog);
- };
- script.onerror = () => finish(localCatalog);
- script.src = catalogOrigin + "catalogo.js";
- document.head.append(script);
-});
-const mirrored = new Set(["assets/1-front.webp", "assets/dravex-symbol.webp", "assets/3-front.webp", "assets/intro-poster.webp", "assets/dravex-logo.webp", "assets/placeholder.webp", "assets/dravex-editorial.webp", "assets/2-back.webp", "assets/2-front.webp", "assets/intro.mp4", "assets/1-back.webp", "assets/3-back.webp", "catalog-media/6ec68193341987ee571a53b13f61b004ddf0ab5ee4330e578adf1335e800c278.webp", "catalog-media/6bff121083da23bb0b0688cbef2d2677f6305fce43a9db56d321ccb3f4dc013e.webp", "catalog-media/c9b17018dd81b3c1caeb6fdd6c6ccf40e6a4dccf2dde664d8a3d3b92ec7fa2d5.webp", "catalog-media/ae90a3617a03acaa031c9bfa45c9a993313d6a7be55b8477d724434d2cb6c0b6.webp"]);
-function catalogPhoto(source) {
- const path = source || "assets/placeholder.webp";
- const relative = path.replace(/^\//, "");
- return mirrored.has(relative) ? new URL(relative, document.baseURI).href : new URL(path, catalogOrigin).href;
+async function loadCatalog() {
+ const config = window.DRAVEX_SUPABASE;
+ if (!config) return localCatalog;
+ const controller = new AbortController();
+ const timer = setTimeout(() => controller.abort(), 3000);
+ try {
+  const response = await fetch(config.url + "/rest/v1/dravex_catalog?id=eq.1&select=catalog", {
+   headers: {apikey:config.key}, cache:"no-store", signal:controller.signal
+  });
+  if (!response.ok) return localCatalog;
+  const rows = await response.json();
+  const catalog = rows[0]?.catalog;
+  return catalog && Array.isArray(catalog.products) && Array.isArray(catalog.drops)
+   && Array.isArray(catalog.featured) ? catalog : localCatalog;
+ } catch {
+  return localCatalog;
+ } finally {
+  clearTimeout(timer);
+ }
 }
+const data = await loadCatalog();
+const catalogPhoto = source => new URL((source || "assets/placeholder.webp").replace(/^\/(catalog-media\/)/, "$1"), document.baseURI).href;
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cash = n => "Q" + Number(n).toFixed(2);
 const list = x => String(x || "").split(",").map(x => x.trim()).filter(Boolean);
