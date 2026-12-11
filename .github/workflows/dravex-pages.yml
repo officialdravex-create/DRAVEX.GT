@@ -33,6 +33,7 @@ jobs:
           git archive HEAD | tar -x -C _site
           rm -rf _site/.github _site/scripts
           node scripts/snapshot-catalog.mjs _site
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
