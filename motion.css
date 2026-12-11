@@ -1,0 +1,35 @@
+html { scroll-behavior:smooth }
+.film {
+ position:fixed; inset:0; z-index:30; display:grid; place-items:center;
+ background:#0b0e0f; opacity:1; transition:opacity .65s ease, transform .65s ease;
+}
+.film[hidden] { display:none }
+.film.leaving { opacity:0; transform:scale(1.025); pointer-events:none }
+.film video { width:100%; height:100%; object-fit:contain; min-height:0 }
+#skip-film { position:absolute; right:clamp(14px,4vw,46px); bottom:max(20px,env(safe-area-inset-bottom)); background:#101112e8; border-radius:30px }
+body.film-open { overflow:hidden }
+.hero { --light-x:50%; --light-y:43%; min-width:0 }
+.hero::before {
+ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+ background:radial-gradient(ellipse 54% 60% at var(--light-x) var(--light-y),#ae8c6130,transparent 80%);
+}
+.rack { perspective:900px; touch-action:pan-y }
+.rack .active { transform:translateY(-6px) scale(1.075) }
+.rack .shirt.side:first-child { transform:translateX(7%) rotateY(17deg) scale(.81) }
+.rack .shirt.side:last-child { transform:translateX(-7%) rotateY(-17deg) scale(.81) }
+.rack .shirt img { transform-origin:50% 9%; backface-visibility:hidden }
+.drop img,.drop i,.card img,.solid,#bag { transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s, border-color .35s }
+.drop[aria-pressed=true] img,.drop[aria-pressed=true] i { box-shadow:0 0 0 3px #c6a77326 }
+@media(hover:hover) {
+ .drop:hover img,.drop:hover i { transform:translateY(-4px) }
+ .card:hover img { transform:translateY(-6px); box-shadow:0 14px 34px #0008 }
+ .solid:hover,#bag:hover { transform:translateY(-2px) }
+}
+dialog[open] { animation:sheet-enter .3s cubic-bezier(.2,.8,.2,1) both }
+@keyframes sheet-enter { from { opacity:0; transform:translateY(12px) scale(.98) } }
+@media(prefers-reduced-motion:reduce) {
+ html { scroll-behavior:auto }
+ .film,.shirt,.drop img,.drop i,.card img,.solid,#bag { transition:none }
+ .film.leaving { transform:none }
+ dialog[open] { animation:none }
+}

@@ -1,0 +1,46 @@
+#dialog:has(.product-info) { width:min(900px,calc(100% - 24px)) }
+.product-frame {
+ aspect-ratio: 1 / 1.08; overflow:hidden; border:1px solid #ffffff17;
+ border-radius:10px; background:radial-gradient(ellipse,#343239,#222124 72%);
+}
+.product-frame { touch-action:none; user-select:none; }
+.product-frame img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
+.product-frame.is-zoomed { cursor:grab }
+.product-frame.is-zoomed:active { cursor:grabbing }
+.photo-tools { display:flex; justify-content:space-between; align-items:center; gap:8px }
+#reset-photo { padding:5px 8px; font-size:.78rem; margin-top:5px }
+.pinch-hint { display:none; font-size:.76rem; margin-top:4px }
+@media(pointer:coarse) { .pinch-hint { display:block } }
+#photo-caption { margin-top:8px; font-size:.87rem }
+.gallery-tabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(85px,1fr)); gap:7px; margin-top:9px }
+.gallery-tabs button { display:grid; justify-items:center; align-content:start; gap:5px; font-size:.76rem; padding:6px; min-height:63px }
+.gallery-tabs img { width:42px; height:44px; object-fit:contain }
+.gallery-tabs [aria-pressed=true] { border-color:var(--gold); color:#ead2a7 }
+.product-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.product-meta strong { font-size:1.5rem }
+.product-info p { line-height:1.5 }
+.product-fit strong { color:var(--text); margin-left:4px }
+.size-guide { border:1px solid var(--line); border-radius:6px; background:#202021 }
+.size-guide summary { padding:10px 12px; cursor:pointer; font-weight:650; color:#ead2a7; min-height:44px }
+.size-guide summary span { float:right; font-size:.8rem; color:var(--mut) }
+.guide-body { padding:0 12px 12px; font-size:.87rem }
+.guide-body ol { margin:8px 0 0; padding-left:18px; line-height:1.48 }
+.guide-body table { width:100%; border-collapse:collapse; text-align:left; margin:8px 0 }
+.guide-body td,.guide-body th { padding:5px; border-bottom:1px solid var(--line) }
+.guide-body caption { text-align:left; color:var(--mut); margin-bottom:5px }
+.measure-diagram { height:112px; width:120px; position:relative; margin:10px auto; color:#f0d3a0; font-weight:730 }
+.measure-shirt { position:absolute; inset:2px 9px; background:#4a4744;
+ clip-path:polygon(33% 4%,42% 0,50% 9%,58% 0,67% 4%,98% 22%,87% 46%,74% 39%,74% 98%,26% 98%,26% 39%,13% 46%,2% 22%);
+}
+.measure-width { position:absolute; left:32%; right:32%; top:41%; border-top:2px solid currentColor; text-align:center }
+.measure-length { position:absolute; top:8%; bottom:5%; right:32%; width:9px; border-right:2px solid currentColor; display:grid; align-items:center; padding-right:7px }
+@media(max-width:560px) { .product-frame { aspect-ratio:1.2; max-height:300px } }
+.returns-policy .guide-body ul { margin:10px 0 0; padding-left:18px; line-height:1.5 }
+.returns-policy li + li { margin-top:8px }
+.shipping-info { background:#ffffff08; border:1px solid var(--line); border-radius:7px; padding:11px 12px; font-size:.88rem }
+.shipping-info p { margin-top:3px }
+.order-line { justify-content:flex-start }
+.order-line > img { width:52px; height:60px; object-fit:contain; background:#29272a; border-radius:5px }
+.order-line > button { margin-left:auto }
+.order-photo-link { display:inline-block; color:var(--gold); text-decoration:underline; font-size:.85rem; padding:6px 0 }
+.order-photo-help { font-size:.86rem }
