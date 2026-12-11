@@ -1,15 +1,12 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { runInNewContext } from "node:vm";
 
 const site = process.argv[2];
 if (!site) throw new Error("Indica la carpeta que se va a publicar.");
 
-const { window } = runInNewContext(
-  await readFile(join(site, "supabase-config.js"), "utf8") + "\n({ window });",
-  { window: {} },
-);
-const { url, key } = window.DRAVEX_SUPABASE;
+const url = process.env.DRAVEX_LEGACY_URL;
+const key = process.env.DRAVEX_LEGACY_KEY;
+if (!url || !key) throw new Error("Configura DRAVEX_LEGACY_URL y DRAVEX_LEGACY_KEY para la importación inicial.");
 const response = await fetch(url + "/rest/v1/dravex_catalog?id=eq.1&select=catalog", {
   headers: { apikey: key },
   signal: AbortSignal.timeout(30_000),
@@ -31,11 +28,6 @@ function localPhoto(source) {
   return path;
 }
 
-catalog.drops = catalog.drops.filter(drop => !drop.hidden);
-const visibleDrops = new Set(catalog.drops.map(drop => drop.id));
-catalog.products = catalog.products.filter(product => !product.hidden && visibleDrops.has(product.drop));
-const visibleProducts = new Set(catalog.products.map(product => product.id));
-catalog.featured = catalog.featured.filter(id => visibleProducts.has(id));
 
 for (const drop of catalog.drops) drop.cover = localPhoto(drop.cover);
 for (const product of catalog.products) {

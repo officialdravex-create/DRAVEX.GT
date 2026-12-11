@@ -1,0 +1,17 @@
+{
+  "name": "dravex-tienda",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./.dravex-site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/editor/*"]
+  },
+  "ratelimits": [
+    {
+      "name": "EDITOR_LOGIN_LIMIT",
+      "namespace_id": "1701",
+      "simple": { "limit": 8, "period": 60 }
+    }
+  ]
+}

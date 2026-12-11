@@ -1,28 +1,6 @@
-/* Carga una copia local cuando el catálogo en línea no responde. */
 (async () => {
 const $ = id => document.getElementById(id);
-const localCatalog = window.DRAVEX;
-async function loadCatalog() {
- const config = window.DRAVEX_SUPABASE;
- if (!config) return localCatalog;
- const controller = new AbortController();
- const timer = setTimeout(() => controller.abort(), 3000);
- try {
-  const response = await fetch(config.url + "/rest/v1/dravex_catalog?id=eq.1&select=catalog", {
-   headers: {apikey:config.key}, cache:"no-store", signal:controller.signal
-  });
-  if (!response.ok) return localCatalog;
-  const rows = await response.json();
-  const catalog = rows[0]?.catalog;
-  return catalog && Array.isArray(catalog.products) && Array.isArray(catalog.drops)
-   && Array.isArray(catalog.featured) ? catalog : localCatalog;
- } catch {
-  return localCatalog;
- } finally {
-  clearTimeout(timer);
- }
-}
-const data = await loadCatalog();
+const data = window.DRAVEX;
 const catalogPhoto = source => new URL((source || "assets/placeholder.webp").replace(/^\/(catalog-media\/)/, "$1"), document.baseURI).href;
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const cash = n => "Q" + Number(n).toFixed(2);

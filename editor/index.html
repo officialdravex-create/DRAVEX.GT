@@ -90,7 +90,7 @@
   <label>Archivo del catálogo<input id="import" type="file" accept=".js"></label>
  </details>
  <p class="editor-footer">El borrador se guarda en este navegador. Cuando publiques, tus clientes verán los cambios.</p>
-</main><script src="../supabase-config.js"></script><script>
+</main><script>
 window.DRAVEX = {
   phone: "50247421781",
   drops: [
@@ -106,7 +106,9 @@ window.DRAVEX = {
 };
 
 </script><script>
-const preview = source => source || "";
+const preview = source => /^\/?catalog-media\//.test(source || "")
+ ? "../api/editor/photo?path="+encodeURIComponent(source.replace(/^\//,""))
+ : source?.startsWith("assets/") ? "../"+source : source || "";
 const $=id=>document.getElementById(id);
 let data=structuredClone(window.DRAVEX);
 let processing=false;
@@ -351,7 +353,7 @@ publishButton.onclick=async()=>{
   render();
   rememberDraft();
   shopLink.hidden=false;
-  $("status").textContent="Catálogo publicado en la tienda.";
+  $("status").textContent="Catálogo guardado en GitHub. La tienda se actualizará al terminar el despliegue.";
  }catch(error){
   $("status").textContent=error.message;
  }finally{active(false);}
@@ -360,45 +362,36 @@ reloadButton.onclick=()=>{
  if(!busy&&!processing&&confirm("¿Cargar la versión publicada? Se reemplazará el borrador de este dispositivo."))loadPublished(false);
 };
 
-const service = window.DRAVEX_SUPABASE;
-let accessToken = "";
-const jsonHeaders = {apikey:service.key,"Content-Type":"application/json"};
-function authHeaders() {
- return {...jsonHeaders,Authorization:"Bearer "+accessToken};
-}
-async function requestJSON(path, options) {
- const response=await fetch(service.url+path,options);
- const body=await response.json().catch(()=>null);
- if(!response.ok){
-  if(response.status===401 && accessToken){
+async function requestJSON(route, payload) {
+ const response = await fetch("../api/editor/"+route, {
+  method: payload === undefined ? "GET" : "POST", cache: "no-store",
+  headers: payload === undefined ? {} : {"Content-Type":"application/json"},
+  body: payload === undefined ? undefined : JSON.stringify(payload)
+ });
+ const result = await response.json().catch(()=>null);
+ if(!response.ok) {
+  if(response.status===401 && route!=="login") {
    closeEditor();
-   $("login-status").textContent="La sesión terminó. Inicia sesión para recuperar tu borrador.";
+   $("login-status").textContent="Inicia sesión para recuperar tu borrador.";
   }
-  throw Error(response.status===403?"Tu cuenta no tiene acceso para editar el catálogo.":body?.message || body?.msg || "No se pudo conectar con el catálogo.");
+  throw Error(result?.message || "El servicio del editor no está disponible.");
  }
- return body;
+ return result;
 }
-async function uploadPhoto(source, cache) {
- if(!source || !source.startsWith("data:"))return source;
- if(!cache.has(source)){
-  cache.set(source,(async()=>{
-   const match=/^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(source);
-   if(!match)throw Error("Usa fotos PNG, JPG o WebP.");
-   const [,type,base64]=match;
-   const binary=atob(base64);
-   if(binary.length>2097152)throw Error("Una foto supera los 2 MB. Reduce su tamaño.");
-   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
-   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
-   const name=hash+"."+(type==="jpeg"?"jpg":type);
-   const path="/storage/v1/object/dravex-media/"+name;
-   const response=await fetch(service.url+path,{method:"POST",headers:{...authHeaders(),"Content-Type":"image/"+type},body:bytes});
-   if(!response.ok){
-    const existing=await fetch(service.url+"/storage/v1/object/public/dravex-media/"+name,{method:"HEAD"});
-    if(!existing.ok)throw Error("No se pudo subir una foto. Revisa tu sesión y vuelve a intentar.");
-   }
-   return service.url+"/storage/v1/object/public/dravex-media/"+name;
-  })());
- }
+async function uploadPhoto(source,cache,additions) {
+ if(!source || !source.startsWith("data:")) return source?.replace(/^\/(catalog-media\/)/,"$1");
+ if(!cache.has(source)) cache.set(source,(async()=>{
+  const match = /^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(source);
+  if(!match) throw Error("Usa fotos PNG, JPG o WebP.");
+  const [,type,contents]=match;
+  const binary=atob(contents);
+  if(binary.length>2097152) throw Error("Una foto supera los 2 MB.");
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
+   Uint8Array.from(binary,c=>c.charCodeAt(0)))),x=>x.toString(16).padStart(2,"0")).join("");
+  const path="catalog-media/"+hash+"."+(type==="jpeg"?"jpg":type);
+  additions.set(path,{path,contents});
+  return path;
+ })());
  return cache.get(source);
 }
 async function makeThumbnail(source) {
@@ -414,22 +407,17 @@ async function makeThumbnail(source) {
  return thumbnail.length < source.length ? thumbnail : source;
 }
 async function catalogRequest(payload) {
- if(!accessToken)throw Error("Inicia sesión para editar el catálogo.");
- const path="/rest/v1/dravex_catalog?id=eq.1&select=revision,catalog";
- if(!payload){
-  const [row]=await requestJSON(path,{headers:authHeaders(),cache:"no-store"});
-  if(!row)throw Error("El catálogo aún no tiene una versión publicada.");
-  return row;
- }
+ if(!payload) return requestJSON("catalog");
  const catalog=structuredClone(payload.catalog);
+ const additions=new Map();
  const cache=new Map();
- for(const d of catalog.drops)d.cover=await uploadPhoto(d.cover,cache);
+ for(const d of catalog.drops)d.cover=await uploadPhoto(d.cover,cache,additions);
  for(const p of catalog.products){
   const photos = p.photos.filter(Boolean);
   const cover = [p.backPhoto ?? photos[0], p.frontPhoto ?? photos[1], ...photos].find(Boolean);
   const previousThumbnail = p.cardThumbnail;
-  for(const key of ["frontPhoto","backPhoto"])if(Object.hasOwn(p,key))p[key]=await uploadPhoto(p[key],cache);
-  p.photos=await Promise.all(p.photos.map(src=>uploadPhoto(src,cache)));
+  for(const key of ["frontPhoto","backPhoto"])if(Object.hasOwn(p,key))p[key]=await uploadPhoto(p[key],cache,additions);
+  p.photos=await Promise.all(p.photos.map(src=>uploadPhoto(src,cache,additions)));
   const publishedCover = await uploadPhoto(cover, cache);
   if (cover?.startsWith("data:")) {
    const thumbnail = await uploadPhoto(await makeThumbnail(cover), cache);
@@ -438,37 +426,23 @@ async function catalogRequest(payload) {
    delete p.cardThumbnail;
   }
  }
- const rows=await requestJSON(path+"&revision=eq."+encodeURIComponent(payload.revision),{
-  method:"PATCH",headers:{...authHeaders(),Prefer:"return=representation"},
-  body:JSON.stringify({catalog,revision:crypto.randomUUID(),published_at:new Date().toISOString()})
- });
- if(!rows?.length)throw Error("No se guardó el catálogo. Revisa que tu cuenta tenga permiso o carga la versión publicada si cambió en otro dispositivo.");
- return rows[0];
+ return requestJSON("catalog",{catalog,revision:payload.revision,photos:[...additions.values()]});
 }
 function closeEditor() {
- accessToken="";
  document.querySelector(".editor-shell").hidden=true;
  $("login-box").hidden=false;
 }
 $("signout").onclick=async()=>{
- const headers=authHeaders();
- closeEditor();
- try{await fetch(service.url+"/auth/v1/logout",{method:"POST",headers});}catch{}
+ try { await requestJSON("logout",{}); closeEditor(); }
+ catch(error) { $("status").textContent=error.message; }
 };
 $("login-form").onsubmit=async event=>{
  event.preventDefault();
- const form=event.currentTarget;
- const fields=new FormData(form);
- const button=$("login-submit");
+ const form=event.currentTarget, fields=new FormData(form), button=$("login-submit");
  button.disabled=true;
  $("login-status").textContent="Entrando al editor…";
  try{
-  const result=await requestJSON("/auth/v1/token?grant_type=password",{method:"POST",headers:jsonHeaders,
-   body:JSON.stringify({email:fields.get("email"),password:fields.get("password")})});
-  if(!result?.access_token)throw Error("Supabase no devolvió una sesión válida.");
-  accessToken=result.access_token;
-  const owner=await requestJSON("/rest/v1/rpc/dravex_is_owner",{method:"POST",headers:authHeaders(),body:"{}"});
-  if(owner!==true){closeEditor();throw Error("Esta cuenta no está habilitada para editar DRAVEX.");}
+  await requestJSON("login",{email:fields.get("email"),password:fields.get("password")});
   form.reset();
   $("login-box").hidden=true;
   document.querySelector(".editor-shell").hidden=false;
@@ -477,5 +451,4 @@ $("login-form").onsubmit=async event=>{
  }catch(error){$("login-status").textContent=error.message;}
  finally{button.disabled=false;}
 };
-
 </script></body></html>
