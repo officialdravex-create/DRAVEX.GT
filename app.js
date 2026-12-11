@@ -40,6 +40,12 @@ function productViews(product) {
  const front = product.frontPhoto ?? photos[1];
  return {back, front, photos:[...new Set([back,front,...photos].filter(Boolean))]};
 }
+function catalogCardPhoto(product) {
+ const original = productViews(product).photos[0];
+ const thumbnail = product.cardThumbnail;
+ const source = thumbnail?.source === original && thumbnail?.url ? thumbnail.url : original;
+ return '<img loading="lazy" decoding="async" src="'+safe(catalogPhoto(source))+'" alt="'+safe(product.name)+'">';
+}
 function hero(direction=0,flip=false){
  const p = featured[selected];
  $("hero-drop").textContent = p ? (data.drops.find(d=>d.id===p.drop)?.name || "") : "DROPS";
@@ -68,7 +74,7 @@ function draw(){
  const drop=data.drops.find(d=>d.id===activeDrop);
  $("catalog-title").textContent=drop?.name||"Todas las playeras";
  const q=$("search").value.trim().toLowerCase();
- $("grid").innerHTML=products.filter(p=>(!activeDrop||p.drop===activeDrop)&&[p.name,p.description,p.colors].join(" ").toLowerCase().includes(q)).map(p=>'<button class="card" data-product="'+safe(p.id)+'">'+pic(productViews(p).photos[0],p.name)+'<strong>'+safe(p.name)+'</strong><small>'+cash(p.price)+(p.sold?" · Agotada":"")+'</small></button>').join("")||"<p>No encontramos playeras.</p>";
+ $("grid").innerHTML=products.filter(p=>(!activeDrop||p.drop===activeDrop)&&[p.name,p.description,p.colors].join(" ").toLowerCase().includes(q)).map(p=>'<button class="card" data-product="'+safe(p.id)+'">'+catalogCardPhoto(p)+'<strong>'+safe(p.name)+'</strong><small>'+cash(p.price)+(p.sold?" · Agotada":"")+'</small></button>').join("")||"<p>No encontramos playeras.</p>";
 }
 $("circles").onclick=e=>{const b=e.target.closest("[data-drop]");if(b){activeDrop=b.dataset.drop;draw();$("catalogo").scrollIntoView();}};
 $("search").oninput=draw;

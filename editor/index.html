@@ -401,6 +401,18 @@ async function uploadPhoto(source, cache) {
  }
  return cache.get(source);
 }
+async function makeThumbnail(source) {
+ const image = new Image();
+ image.src = source;
+ await image.decode();
+ const scale = Math.min(1, 480 / Math.max(image.naturalWidth, image.naturalHeight));
+ const canvas = document.createElement("canvas");
+ canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+ canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+ canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+ const thumbnail = canvas.toDataURL("image/webp", .78);
+ return thumbnail.length < source.length ? thumbnail : source;
+}
 async function catalogRequest(payload) {
  if(!accessToken)throw Error("Inicia sesión para editar el catálogo.");
  const path="/rest/v1/dravex_catalog?id=eq.1&select=revision,catalog";
@@ -413,8 +425,18 @@ async function catalogRequest(payload) {
  const cache=new Map();
  for(const d of catalog.drops)d.cover=await uploadPhoto(d.cover,cache);
  for(const p of catalog.products){
+  const photos = p.photos.filter(Boolean);
+  const cover = [p.backPhoto ?? photos[0], p.frontPhoto ?? photos[1], ...photos].find(Boolean);
+  const previousThumbnail = p.cardThumbnail;
   for(const key of ["frontPhoto","backPhoto"])if(Object.hasOwn(p,key))p[key]=await uploadPhoto(p[key],cache);
   p.photos=await Promise.all(p.photos.map(src=>uploadPhoto(src,cache)));
+  const publishedCover = await uploadPhoto(cover, cache);
+  if (cover?.startsWith("data:")) {
+   const thumbnail = await uploadPhoto(await makeThumbnail(cover), cache);
+   p.cardThumbnail = {source: publishedCover, url: thumbnail};
+  } else if (!publishedCover || previousThumbnail?.source !== publishedCover) {
+   delete p.cardThumbnail;
+  }
  }
  const rows=await requestJSON(path+"&revision=eq."+encodeURIComponent(payload.revision),{
   method:"PATCH",headers:{...authHeaders(),Prefer:"return=representation"},
