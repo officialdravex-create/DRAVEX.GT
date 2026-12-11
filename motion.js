@@ -29,7 +29,7 @@ function playFilm(manual = false) {
  document.body.classList.add("film-open");
  storefront.forEach(node => { node.inert = true; });
  if (manual) skipFilm.focus();
- if (!brandVideo.getAttribute("src")) brandVideo.src = "https://dravex-drops.mixedbanjo18.chatgpt.site/assets/intro.mp4";
+ if (!brandVideo.getAttribute("src")) brandVideo.src = "assets/intro.mp4";
  else brandVideo.currentTime = 0;
  fallbackTimer = setTimeout(closeFilm, 14000);
  brandVideo.play().catch(() => { if (current === playCount) closeFilm(); });
