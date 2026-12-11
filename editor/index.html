@@ -1,0 +1,459 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Editor DRAVEX</title><style>
+:root{color-scheme:dark;--bg:#111112;--text:#f3f2ef;--mut:#b5b2ad;--line:#ffffff25;--gold:#c6a773;font:16px system-ui,sans-serif;background:var(--bg);color:var(--text)}*{box-sizing:border-box}body{margin:0}h1,h2,p{margin:0}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea{outline-offset:4px}button{cursor:pointer}button,input,select,textarea{background:#222224;border:1px solid var(--line);padding:.65rem .9rem;border-radius:5px}button:hover,a:hover{color:var(--gold)}button:disabled{opacity:.5;cursor:default}.solid{background:var(--text);color:#111;border-color:transparent;font-weight:750}.solid:hover{background:#ebd7b5;color:#111}.strip{text-align:center;font-size:.68rem;letter-spacing:.18em;font-weight:700;padding:9px;background:#1e1d1c;color:#ddd2c0}.strip span{color:var(--gold);padding:0 .65rem}header{display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,5vw,76px);gap:12px;border-bottom:1px solid var(--line);background:#141415}nav{display:flex;gap:clamp(12px,4vw,44px);font-size:.87rem}.logo{font-weight:950;letter-spacing:.13em}.hero{position:relative;text-align:center;isolation:isolate;overflow:hidden;padding:clamp(32px,5vw,66px) 12px 34px;background:radial-gradient(ellipse at 50% 42%,#373538 0%,#222124 45%,#141415 80%);border-bottom:1px solid var(--line)}.eyebrow{letter-spacing:.21em;font-size:.69rem;color:var(--gold);font-weight:760}.hero h1{font-size:clamp(72px,15vw,215px);font-weight:950;letter-spacing:-.105em;line-height:1;color:#9f99972c;padding-right:.09em}.hero h1 span{font-size:.12em;vertical-align:top;letter-spacing:0}.rack{position:relative;display:flex;justify-content:center;align-items:center;margin:clamp(-100px,-8vw,-45px) auto 0;height:clamp(235px,30vw,445px);max-width:1080px}.rack::before{content:"";position:absolute;top:7%;width:100%;height:3px;background:linear-gradient(90deg,transparent,#928a7c88,transparent)}.shirt{background:none;border:0;padding:0;position:relative;width:30%;height:100%;display:grid;place-items:center;transition:transform .35s,filter .35s;isolation:isolate}.shirt img{width:116%;height:100%;object-fit:contain;filter:drop-shadow(0 23px 17px #0009);pointer-events:none}.shirt.side{transform:scale(.78) translateY(3%);filter:blur(2px) brightness(.67)}.shirt.active{z-index:2}.rail-control,.actions{display:flex;align-items:center;justify-content:center;gap:12px}.rail-control div{min-width:145px}.rail-control button{border-radius:50%;width:42px;height:42px;padding:0;font-size:1.5rem;background:#181819}.rail-control small{display:block;color:var(--mut);font-size:.73rem;margin-top:4px}.actions{margin-top:14px}.wrap{width:min(1260px,calc(100% - 44px));margin:auto;padding:clamp(36px,6vw,76px) 0}.wrap h2{font-size:clamp(29px,4vw,52px);letter-spacing:-.05em;line-height:1;margin:.35em 0}.section-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:22px}#drops{border-bottom:1px solid var(--line);padding-bottom:34px}#circles{display:flex;gap:20px;overflow:auto;padding:14px 4px}.drop{background:none;border:none;text-align:center;padding:0;font-weight:650;font-size:.82rem;flex:0 0 105px}.drop img,.drop i{display:grid;place-items:center;object-fit:cover;width:96px;height:96px;margin:0 auto 7px;border-radius:50%;background:#28272a;border:1px solid var(--line);font-size:2rem;font-style:normal}.drop[aria-pressed=true] img,.drop[aria-pressed=true] i{border-color:var(--gold)}#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.card{text-align:left;background:none;border:0;padding:0;min-width:0}.card img{width:100%;aspect-ratio:1/1.05;object-fit:contain;background:radial-gradient(ellipse,#353336,#222124);border-radius:7px}.card strong,.card small{display:block;margin-top:8px}.card small,.muted,p{color:var(--mut)}footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}footer p{margin:.35rem 0}dialog{width:min(740px,calc(100% - 24px));max-height:90dvh;background:#1b1b1d;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:20px}dialog::backdrop{background:#000b}.modal-head,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}.modal-head{margin-bottom:16px}.modal-head h2{font-size:clamp(22px,4vw,34px);letter-spacing:-.04em}.line{padding:10px 0;border-bottom:1px solid var(--line)}.line button{padding:6px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.product-img{width:100%;aspect-ratio:1;object-fit:contain;background:#29282b;border-radius:8px}.thumbs{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.thumbs button{padding:3px}.thumbs img{display:block;width:49px;height:52px;object-fit:contain}.stack{display:grid;gap:12px}.stack label{display:grid;gap:5px}.stack :is(input,select,textarea){width:100%;min-width:0}@media(max-width:560px){header nav a:first-child{display:none}.rack{height:250px}.shirt{width:34%}.shirt img{width:139%}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wrap{width:calc(100% - 28px)}.detail-grid{grid-template-columns:1fr}.product-img{max-height:260px}#search{width:100%}}
+
+.photo-slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.photo-slot { display:grid; align-content:start; gap:8px; min-width:0; padding:12px; border:1px solid var(--line); border-radius:8px }
+.photo-slot img { width:100%; height:145px; object-fit:contain; background:#242325 }
+.photo-slot input { max-width:100%; min-width:0 }
+#status { position:sticky; top:0; z-index:2; background:#181717; padding:9px; border-radius:5px }
+@media(max-width:480px) { .photo-slots { grid-template-columns:1fr } }
+
+
+.editor-shell { max-width:740px }
+.editor-header { display:flex; align-items:center; justify-content:space-between; gap:14px }
+.editor-header h1 { font-size:clamp(25px,6vw,43px); letter-spacing:-.045em; line-height:1.08; margin-top:6px }
+.editor-header button { min-height:44px; flex:none }
+.editor-lead { margin:15px 0 20px; line-height:1.5 }
+.editor-nav { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; border:1px solid var(--line); border-radius:10px; padding:5px }
+.editor-nav button { background:none; border:0; min-height:42px; padding:.5rem }
+.editor-nav [aria-pressed=true] { background:#3b3225; color:#f8deb1; font-weight:700 }
+.editor-tools { display:flex; align-items:end; gap:8px; margin:16px 0 9px }
+.editor-tools label { flex:1; display:grid; gap:5px; min-width:0 }
+.editor-selection { margin-top:8px }
+.editor-tools select { width:100%; min-height:44px }
+.editor-shell [hidden] { display:none !important }
+#status:empty { display:none }
+#status { margin-bottom:9px; font-size:.87rem; color:#f8deb1 }
+.edit-card { border:1px solid var(--line); border-radius:12px; padding:clamp(12px,3vw,22px); background:#19191b }
+.edit-card h2 { margin-top:0; font-size:clamp(23px,6vw,36px) }
+.edit-group { border:1px solid var(--line); padding:12px; margin-top:10px; border-radius:8px }
+.edit-group h3 { margin:0 0 5px }
+.edit-group p { font-size:.86rem; margin-bottom:10px }
+.edit-group summary,.restore-catalog summary { cursor:pointer; font-weight:650 }
+.edit-group summary span { float:right; color:var(--mut) }
+.group-content { padding-top:12px }
+.photo-slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.photo-slot { padding:8px; text-align:center; background:#202023 }
+.photo-slot img,.photo-empty { width:100%; height:clamp(78px,26vw,155px); object-fit:contain; border-radius:5px; background:#2a292c }
+.photo-empty { display:grid; place-items:center; color:var(--mut); font-size:.8rem }
+.upload-btn { display:grid; place-items:center; position:relative; min-height:44px; border:1px solid var(--line); border-radius:6px; background:#313034; cursor:pointer; padding:5px; font-size:.87rem }
+.upload-btn:focus-within { outline:2px solid var(--gold); outline-offset:2px }
+.upload-btn input[type=file] { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; padding:0 }
+.quiet { background:none; border:0; font-size:.82rem; min-height:38px }
+.gallery-item img,.drop-cover { width:72px; height:72px; object-fit:contain; background:#262528 }
+.gallery-item span { flex:1 }
+.featured-row label { display:flex; align-items:center; gap:10px; min-width:0; cursor:pointer }
+.featured-row input { flex:none; width:19px !important; height:19px; accent-color:var(--gold) }
+.featured-row button { min-height:38px }
+.editor-shell input[type=checkbox] { width:auto }
+.restore-catalog { margin-top:22px; border-top:1px solid var(--line); padding:15px 0 }
+.restore-catalog p,.editor-footer { font-size:.86rem; line-height:1.5; margin:8px 0 }
+@media(max-width:360px){ .editor-header { flex-wrap:wrap } .editor-tools button { font-size:.78rem; padding:.65rem .5rem } }
+.publish-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:22px }
+.publish-tools a { color:var(--gold); padding:8px }
+@media(max-width:480px){ .editor-header { flex-wrap:wrap } .editor-header button { width:100% } }
+[hidden]{display:none !important}.editor-login{max-width:460px}.editor-login h1{margin:.25em 0}.editor-login form{margin:22px 0}.editor-login p{line-height:1.5}</style></head><body><section class="wrap editor-login" id="login-box">
+ <p class="eyebrow">DRAVEX</p><h1>Editor del catálogo</h1>
+ <p>Entra con tu cuenta del editor para cambiar productos y publicar.</p>
+ <form class="stack" id="login-form">
+  <label>Correo<input name="email" type="email" autocomplete="username" required></label>
+  <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="solid" id="login-submit">Entrar al editor</button>
+ </form><p id="login-status" role="status"></p>
+</section>
+<main class="wrap editor-shell" hidden>
+ <div class="editor-header">
+  <div><p class="eyebrow">DRAVEX</p><h1>Editar catálogo</h1></div>
+  <button class="solid" id="publish-catalog" disabled>Publicar en la tienda</button>
+ </div>
+ <p class="editor-lead">Elige un drop y luego la playera que quieras editar. Revisa tus cambios y publícalos cuando estén listos.</p>
+ <nav class="editor-nav" aria-label="Secciones del editor">
+  <button type="button" data-panel="products" aria-pressed="true">Playeras</button>
+  <button type="button" data-panel="drops" aria-pressed="false">Drops</button>
+  <button type="button" data-panel="featured" aria-pressed="false">Tendedero</button>
+ </nav>
+ <div class="editor-tools" id="product-filters">
+  <label id="product-filter">Drop<select id="product-drop"></select></label>
+ </div>
+ <div class="editor-tools editor-selection">
+  <label id="featured-filter" hidden>Drop<select id="featured-drop"></select></label>
+  <label id="picker-label">Playera<select id="picker"></select></label>
+  <button type="button" id="new-product">+ Nueva playera</button>
+  <button type="button" id="new-drop" hidden>+ Nuevo drop</button>
+ </div>
+ <p id="status" role="status" tabindex="-1"></p>
+ <div id="edit" class="stack"></div>
+ <div class="publish-tools"><button id="signout" type="button">Cerrar sesión</button><button type="button" id="download">Descargar respaldo</button><button type="button" id="reload-catalog">Cargar versión publicada</button><a id="view-shop" href="https://officialdravex-create.github.io/DRAVEX.GT/" target="_blank" rel="noopener" hidden>Ver en la tienda</a></div>
+ <details class="restore-catalog">
+  <summary>Abrir un catálogo guardado</summary>
+  <p>Elige el archivo catalogo.js que guardaste antes. Este archivo reemplaza lo que estás editando aquí.</p>
+  <label>Archivo del catálogo<input id="import" type="file" accept=".js"></label>
+ </details>
+ <p class="editor-footer">El borrador se guarda en este navegador. Cuando publiques, tus clientes verán los cambios.</p>
+</main><script src="../supabase-config.js"></script><script>
+window.DRAVEX = {
+  phone: "50247421781",
+  drops: [
+    {id:"eclipse", name:"Eclipse", cover:"assets/1-back.webp", description:"Gráficos de alto contraste para el primer drop de muestra."},
+    {id:"archivo", name:"Archivo", cover:"assets/3-back.webp", description:"Una dirección gráfica en tonos hueso y carbón."}
+  ],
+  featured: ["angel","eclipse-shirt","serpiente"],
+  products: [
+    {id:"eclipse-shirt", drop:"eclipse", name:"Eclipse rojo", price:150, description:"Playera negra con emblema pequeño al frente y eclipse carmesí a gran escala en la espalda.", sizes:"S, M, L, XL", colors:"Negro", fit:"Oversize", measurements:"Medidas por confirmar al hacer el pedido.", photos:["assets/1-back.webp","assets/1-front.webp"]},
+    {id:"angel", drop:"eclipse", name:"Ángel mecánico", price:150, description:"Playera grafito con ilustración de ángel mecánico en tinta marfil.", sizes:"S, M, L, XL", colors:"Grafito", fit:"Oversize", measurements:"Medidas por confirmar al hacer el pedido.", photos:["assets/2-back.webp","assets/2-front.webp"]},
+    {id:"serpiente", drop:"archivo", name:"Serpiente de hueso", price:150, description:"Playera color hueso con ilustración de serpiente inspirada en el grabado.", sizes:"S, M, L, XL", colors:"Hueso", fit:"Regular", measurements:"Medidas por confirmar al hacer el pedido.", photos:["assets/3-back.webp","assets/3-front.webp"]}
+  ]
+};
+
+</script><script>
+const preview = source => source || "";
+const $=id=>document.getElementById(id);
+let data=structuredClone(window.DRAVEX);
+let processing=false;
+function prepare(catalog){
+ for(const product of catalog.products){
+  product.photos=Array.isArray(product.photos)?product.photos.filter(x=>typeof x==="string"&&x):[];
+  if(product.backPhoto===undefined&&product.frontPhoto===undefined){
+   product.backPhoto=product.photos[0]||"";
+   product.frontPhoto=product.photos[1]||"";
+   product.photos=product.photos.slice(2);
+  }
+  product.backPhoto??="";
+  product.frontPhoto??="";
+ }
+ return catalog;
+}
+prepare(data);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const input=(k,label,value,type="text")=>'<label>'+label+'<input data-k="'+k+'" type="'+type+'" '+(type==="number"?'min="0" step=".01" ':'')+(type==="checkbox"?(value?"checked":""):'value="'+esc(value)+'"')+'></label>';
+let panel="products";
+let featuredDrop="";
+let productDrop=data.drops[0]?.id || "";
+const selected={products:data.products[0]?.id,drops:data.drops[0]?.id};
+function section(kind,item,body){
+ return '<article class="edit-card" data-kind="'+kind+'" data-id="'+esc(item.id)+'"><h2>'+esc(item.name)+'</h2>'+body+'</article>';
+}
+function viewPhoto(product,key,label){
+ const image=product[key]?'<img src="'+esc(preview(product[key]))+'" alt="'+label+'">':'<div class="photo-empty">Sin foto</div>';
+ return '<div class="photo-slot"><strong>'+label+'</strong>'+image+
+ '<label class="upload-btn">'+(product[key]?'Cambiar foto':'Elegir foto')+'<input aria-label="'+label+'" type="file" data-upload="'+key+'" accept="image/*,.heic,.heif"></label>'+
+ (product[key]?'<button type="button" class="quiet" data-action="clear-view" data-key="'+key+'">Quitar foto</button>':'')+'</div>';
+}
+function productForm(p){
+ const dropOptions=data.drops.map(d=>'<option value="'+esc(d.id)+'" '+(p.drop===d.id?'selected':'')+'>'+esc(d.name)+'</option>').join("");
+ const gallery=p.photos.map((src,i)=>'<div class="line gallery-item"><img src="'+esc(preview(src))+'" alt="Foto '+(i+1)+'"><span>Foto '+(i+1)+'</span><button data-action="up" data-index="'+i+'" '+(i===0?'disabled':'')+'>Subir</button><button data-action="remove" data-index="'+i+'">Quitar</button></div>').join("");
+ return section("products",p,
+ '<section class="edit-group"><h3>Fotos del tendedero</h3><p>Estas dos fotos corresponden a los botones Frente y Espalda de la tienda.</p><div class="photo-slots">'+
+ viewPhoto(p,"frontPhoto","Frente")+viewPhoto(p,"backPhoto","Espalda")+'</div></section>'+
+ '<details class="edit-group"><summary>Galería adicional <span>'+p.photos.length+'</span></summary><div class="stack group-content"><label class="upload-btn">Agregar fotos<input type="file" accept="image/*" multiple data-upload="photos"></label>'+gallery+'</div></details>'+
+ '<details class="edit-group"><summary>Datos de la playera</summary><div class="stack group-content">'+
+ input("name","Nombre",p.name)+input("description","Descripción",p.description)+input("price","Precio en quetzales",p.price,"number")+
+ '<label>Drop<select data-k="drop">'+dropOptions+'</select></label>'+input("sizes","Tallas separadas por comas",p.sizes)+input("colors","Colores separados por comas",p.colors)+input("fit","Corte",p.fit)+input("measurements","Guía de medidas",p.measurements)+'</div></details>'+
+ '<details class="edit-group"><summary>Disponibilidad</summary><div class="stack group-content">'+input("sold","Agotada",p.sold,"checkbox")+input("hidden","Ocultar producto",p.hidden,"checkbox")+'<button data-action="delete">Eliminar playera</button></div></details>');
+}
+function render(){
+ if(typeof rememberDraft==="function") rememberDraft();
+ const openGroups=[...$("edit").querySelectorAll(".edit-group[open]")].map(el=>el.querySelector("summary")?.firstChild?.textContent.trim()).filter(Boolean);
+ const editingProduct=panel==="products";
+ if(!data.drops.some(drop=>drop.id===productDrop)) productDrop=data.drops[0]?.id || "";
+ $("product-filters").hidden=!editingProduct||!data.drops.length;
+ if(editingProduct){
+  const dropPicker=$("product-drop");
+  dropPicker.innerHTML=data.drops.map(drop=>'<option value="'+esc(drop.id)+'">'+esc(drop.name)+'</option>').join("");
+  dropPicker.value=productDrop;
+ }
+ const items=editingProduct?data.products.filter(product=>product.drop===productDrop):panel==="drops"?data.drops:[];
+ const current=items.find(item=>item.id===selected[panel])||items[0];
+ if(current)selected[panel]=current.id;
+ $("new-product").hidden=!editingProduct;
+ $("new-product").disabled=!productDrop;
+ $("new-drop").hidden=panel!=="drops";
+ $("picker-label").hidden=panel==="featured"||!items.length;
+ $("picker-label").firstChild.nodeValue=editingProduct?"Playera":"Drop";
+ $("picker").innerHTML=items.map(item=>'<option value="'+esc(item.id)+'" '+(item===current?'selected':'')+'>'+esc(item.name)+'</option>').join("");
+ for(const b of document.querySelectorAll("[data-panel]"))b.setAttribute("aria-pressed",String(b.dataset.panel===panel));
+ $("featured-filter").hidden=panel!=="featured";
+ if(panel==="featured"){
+  const filter=$("featured-drop");
+  if(!data.drops.some(drop=>drop.id===featuredDrop)) featuredDrop="";
+  filter.innerHTML='<option value="">Todos los drops</option>'+data.drops.map(drop=>'<option value="'+esc(drop.id)+'">'+esc(drop.name)+'</option>').join("");
+  filter.value=featuredDrop;
+  const ordered=[...data.featured.map(id=>data.products.find(p=>p.id===id)).filter(Boolean),...data.products.filter(p=>!data.featured.includes(p.id))];
+  const filtered=ordered.filter(product=>!featuredDrop||product.drop===featuredDrop);
+  $("edit").innerHTML='<p>Marca las playeras que quieres mostrar. El número indica su posición en el tendedero completo.</p>'+(filtered.length?filtered.map(p=>{
+   const position=data.featured.indexOf(p.id);
+   return '<div class="line featured-row" data-kind="products" data-id="'+esc(p.id)+'"><label><input type="checkbox" data-k="featured" '+(position>=0?'checked':'')+'> '+esc(p.name)+(position>=0?' · '+(position+1):'')+'</label>'+
+    (position>0?'<button data-action="earlier">Adelantar</button>':'')+'</div>';
+  }).join(""):"<p>Este drop todavía no tiene playeras.</p>");
+ }else if(!current){
+  $("edit").innerHTML=editingProduct?(productDrop?'<p>Este drop todavía no tiene playeras.</p>':'<p>Crea un drop en la pestaña Drops para agregar playeras.</p>'):'<p>Todavía no hay drops.</p>';
+ }else if(editingProduct){
+  $("edit").innerHTML=productForm(current);
+ }else{
+  $("edit").innerHTML=section("drops",current,'<div class="stack edit-group">'+input("name","Nombre",current.name)+input("description","Descripción",current.description)+
+   (current.cover?'<img class="drop-cover" src="'+esc(preview(current.cover))+'" alt="Portada del drop">':'')+
+   '<label class="upload-btn">Cambiar portada<input type="file" data-upload="cover" accept="image/*"></label>'+input("hidden","Ocultar drop",current.hidden,"checkbox")+'<button data-action="delete">Eliminar drop</button></div>');
+ }
+ for(const el of $("edit").querySelectorAll("details.edit-group")){
+  if(openGroups.includes(el.querySelector("summary").firstChild.textContent.trim()))el.open=true;
+ }
+}
+document.querySelector(".editor-nav").onclick=event=>{
+ const b=event.target.closest("[data-panel]");
+ if(!b)return;
+ panel=b.dataset.panel;
+ render();
+};
+$("featured-drop").onchange=event=>{featuredDrop=event.target.value;render();};
+$("product-drop").onchange=event=>{productDrop=event.target.value;render();};
+$("picker").onchange=event=>{selected[panel]=event.target.value;render();};
+async function photo(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();await new Promise((resolve,reject)=>{
+   img.onload=resolve;
+   img.onerror=()=>reject(new Error("Formato de imagen incompatible"));
+   img.src=url;
+  });
+  const ratio=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio));c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/webp",.87);
+ }finally{URL.revokeObjectURL(url);}
+}
+function itemFor(el){const box=el.closest("[data-kind]");return [box.dataset.kind,data[box.dataset.kind].find(x=>x.id===box.dataset.id)];}
+$("edit").oninput=e=>{const key=e.target.dataset.k;if(!key||key==="featured")return;const [,p]=itemFor(e.target);p[key]=e.target.type==="checkbox"?e.target.checked:e.target.type==="number"?Number(e.target.value):e.target.value;rememberDraft();};
+$("edit").onchange=async e=>{
+ const el=e.target;
+ if(el.dataset.k==="drop"){
+  const [,product]=itemFor(el);
+  product.drop=el.value;
+  productDrop=el.value;
+  render();
+  return;
+ }
+ if(!el.dataset.upload&&el.dataset.k!=="featured")return;const [,p]=itemFor(el);
+ if(el.dataset.k==="featured"){data.featured=data.featured.filter(id=>id!==p.id);if(el.checked)data.featured.push(p.id);render();return;}
+ const selected=Array.from(el.files);
+ if(!selected.length||processing)return;
+ processing=true;
+ const upload=el.dataset.upload;
+ $("download").disabled=true;
+ $("publish-catalog").disabled=true;
+ el.disabled=true;
+ $("status").textContent="Procesando fotos…";
+ let added=0;
+ const rejected=[];
+ try{
+  const results=await Promise.allSettled(selected.map(photo));
+  if(!data.drops.includes(p)&&!data.products.includes(p))return;
+  for(const [index,result] of results.entries()){
+   if(result.status==="rejected"){rejected.push(selected[index].name);continue;}
+   if(upload==="photos")p.photos.push(result.value);
+   else p[upload]=result.value;
+   added++;
+  }
+  if(added)render();
+  $("status").textContent=(added ? (added===1?"Foto cargada.":added+" fotos cargadas.") : "")+
+   (rejected.length ? " No se pudo abrir: "+rejected.join(", ")+". Prueba en JPG, PNG o WebP." : "");
+ } finally{
+  el.value="";
+  el.disabled=false;
+  $("download").disabled=false;
+  processing=false;
+ $("publish-catalog").disabled=busy||revision===null;
+ }
+};
+$("edit").onclick=e=>{
+ const b=e.target.closest("[data-action]");if(!b)return;const [kind,p]=itemFor(b),i=Number(b.dataset.index);
+ switch(b.dataset.action){
+ case "clear-view":if(["frontPhoto","backPhoto"].includes(b.dataset.key))p[b.dataset.key]="";break;
+ case "up":if(i>0)[p.photos[i-1],p.photos[i]]=[p.photos[i],p.photos[i-1]];break;
+ case "remove":p.photos.splice(i,1);break;
+ case "earlier":{const pos=data.featured.indexOf(p.id);if(pos>0)[data.featured[pos-1],data.featured[pos]]=[data.featured[pos],data.featured[pos-1]];break;}
+ case "delete":if(kind==="drops"&&data.products.some(x=>x.drop===p.id)){alert("Mueve las playeras a otro drop primero.");return;}if(!confirm("¿Eliminar "+p.name+" de la copia que estás editando?"))return;data[kind]=data[kind].filter(x=>x!==p);if(kind==="products")data.featured=data.featured.filter(id=>id!==p.id);break;
+ }
+ render();
+};
+$("new-drop").onclick=()=>{data.drops.push({id:uid(),name:"Nuevo drop",description:"",cover:""});selected.drops=data.drops.at(-1).id;render();};
+$("new-product").onclick=()=>{if(!productDrop)return;data.products.push({id:uid(),name:"Nueva playera",drop:productDrop,description:"",price:150,sizes:"S, M, L, XL",colors:"Negro",fit:"Regular",measurements:"",frontPhoto:"",backPhoto:"",photos:[]});selected.products=data.products.at(-1).id;render();};
+$("download").onclick=()=>{const url=URL.createObjectURL(new Blob(["window.DRAVEX = "+JSON.stringify(data,null,2)+";\n"],{type:"text/javascript"}));const a=document.createElement("a");a.href=url;a.download="catalogo.js";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$("status").textContent="Catálogo guardado como catalogo.js. Conserva ese archivo para publicar tus cambios.";};
+$("import").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const raw=await file.text();const next=JSON.parse(raw.replace(/^\s*window\.DRAVEX\s*=\s*/,"").replace(/;\s*$/,""));if(!Array.isArray(next.products)||!Array.isArray(next.drops)||!Array.isArray(next.featured)||!/^\d{8,15}$/.test(next.phone))throw Error();data=prepare(next);render();$("status").textContent="Catálogo cargado."; }catch{$("status").textContent="Elige un catalogo.js que hayas descargado desde el editor."; }};
+const publishButton = $("publish-catalog");
+const reloadButton = $("reload-catalog");
+const shopLink = $("view-shop");
+let revision = null;
+let busy = false;
+let draftDB;
+
+function openDraft() {
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error("Sin base local"));return;}
+  const request=indexedDB.open("dravex-editor",1);
+  request.onupgradeneeded=()=>request.result.createObjectStore("catalog");
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>resolve(request.result);
+ });
+}
+function rememberDraft() {
+ if(!draftDB)return;
+ try{
+  const tx=draftDB.transaction("catalog","readwrite");
+  tx.objectStore("catalog").put({revision,catalog:data},"draft");
+  tx.onerror=()=>{$("status").textContent="El borrador no se pudo guardar en este navegador. Descarga una copia para conservarlo.";};
+ }catch{}
+}
+function getDraft(){
+ return new Promise((resolve,reject)=>{
+  const request=draftDB.transaction("catalog").objectStore("catalog").get("draft");
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+function active(on){
+ busy=on;
+ publishButton.disabled=on||revision===null;
+ reloadButton.disabled=on;
+ for(const key of ["edit","import","new-drop","new-product"])$(key).inert=on;
+}
+async function loadPublished(restore){
+ active(true);
+ let draft;
+ try{
+  if(restore){
+   try{draftDB=await openDraft();draft=await getDraft();}catch{}
+  }
+  const published=await catalogRequest();
+  const restored=draft?.catalog&&draft.revision===published.revision;
+  if(draft?.catalog&&!restored){
+   data=prepare(draft.catalog);
+   revision=draft.revision;
+   $("status").textContent="Recuperé tu borrador. La tienda tiene una versión más nueva. Puedes descargar tu copia o cargar la versión publicada.";
+  }else{
+   data=prepare(restored?draft.catalog:published.catalog);
+   revision=published.revision;
+   $("status").textContent=restored?"Borrador abierto en este dispositivo.":"Catálogo publicado cargado.";
+  }
+  render();
+  rememberDraft();
+ }catch(error){
+  if(typeof draft!=="undefined"&&draft?.catalog){data=prepare(draft.catalog);render();}
+  $("status").textContent=error.message;
+ }finally{active(false);}
+}
+publishButton.onclick=async()=>{
+ if(busy||processing||revision===null)return;
+ if(!confirm("¿Publicar este catálogo en la tienda? Los clientes verán estas playeras y fotos."))return;
+ active(true);
+ $("status").textContent="Publicando el catálogo…";
+ try{
+  const result=await catalogRequest({catalog:data,revision});
+  data=prepare(result.catalog);
+  revision=result.revision;
+  render();
+  rememberDraft();
+  shopLink.hidden=false;
+  $("status").textContent="Catálogo publicado en la tienda.";
+ }catch(error){
+  $("status").textContent=error.message;
+ }finally{active(false);}
+};
+reloadButton.onclick=()=>{
+ if(!busy&&!processing&&confirm("¿Cargar la versión publicada? Se reemplazará el borrador de este dispositivo."))loadPublished(false);
+};
+
+const service = window.DRAVEX_SUPABASE;
+let accessToken = "";
+const jsonHeaders = {apikey:service.key,"Content-Type":"application/json"};
+function authHeaders() {
+ return {...jsonHeaders,Authorization:"Bearer "+accessToken};
+}
+async function requestJSON(path, options) {
+ const response=await fetch(service.url+path,options);
+ const body=await response.json().catch(()=>null);
+ if(!response.ok){
+  if(response.status===401 && accessToken){
+   closeEditor();
+   $("login-status").textContent="La sesión terminó. Inicia sesión para recuperar tu borrador.";
+  }
+  throw Error(response.status===403?"Tu cuenta no tiene acceso para editar el catálogo.":body?.message || body?.msg || "No se pudo conectar con el catálogo.");
+ }
+ return body;
+}
+async function uploadPhoto(source, cache) {
+ if(!source || !source.startsWith("data:"))return source;
+ if(!cache.has(source)){
+  cache.set(source,(async()=>{
+   const match=/^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/.exec(source);
+   if(!match)throw Error("Usa fotos PNG, JPG o WebP.");
+   const [,type,base64]=match;
+   const binary=atob(base64);
+   if(binary.length>2097152)throw Error("Una foto supera los 2 MB. Reduce su tamaño.");
+   const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+   const name=hash+"."+(type==="jpeg"?"jpg":type);
+   const path="/storage/v1/object/dravex-media/"+name;
+   const response=await fetch(service.url+path,{method:"POST",headers:{...authHeaders(),"Content-Type":"image/"+type},body:bytes});
+   if(!response.ok){
+    const existing=await fetch(service.url+"/storage/v1/object/public/dravex-media/"+name,{method:"HEAD"});
+    if(!existing.ok)throw Error("No se pudo subir una foto. Revisa tu sesión y vuelve a intentar.");
+   }
+   return service.url+"/storage/v1/object/public/dravex-media/"+name;
+  })());
+ }
+ return cache.get(source);
+}
+async function catalogRequest(payload) {
+ if(!accessToken)throw Error("Inicia sesión para editar el catálogo.");
+ const path="/rest/v1/dravex_catalog?id=eq.1&select=revision,catalog";
+ if(!payload){
+  const [row]=await requestJSON(path,{headers:authHeaders(),cache:"no-store"});
+  if(!row)throw Error("El catálogo aún no tiene una versión publicada.");
+  return row;
+ }
+ const catalog=structuredClone(payload.catalog);
+ const cache=new Map();
+ for(const d of catalog.drops)d.cover=await uploadPhoto(d.cover,cache);
+ for(const p of catalog.products){
+  for(const key of ["frontPhoto","backPhoto"])if(Object.hasOwn(p,key))p[key]=await uploadPhoto(p[key],cache);
+  p.photos=await Promise.all(p.photos.map(src=>uploadPhoto(src,cache)));
+ }
+ const rows=await requestJSON(path+"&revision=eq."+encodeURIComponent(payload.revision),{
+  method:"PATCH",headers:{...authHeaders(),Prefer:"return=representation"},
+  body:JSON.stringify({catalog,revision:crypto.randomUUID(),published_at:new Date().toISOString()})
+ });
+ if(!rows?.length)throw Error("No se guardó el catálogo. Revisa que tu cuenta tenga permiso o carga la versión publicada si cambió en otro dispositivo.");
+ return rows[0];
+}
+function closeEditor() {
+ accessToken="";
+ document.querySelector(".editor-shell").hidden=true;
+ $("login-box").hidden=false;
+}
+$("signout").onclick=async()=>{
+ const headers=authHeaders();
+ closeEditor();
+ try{await fetch(service.url+"/auth/v1/logout",{method:"POST",headers});}catch{}
+};
+$("login-form").onsubmit=async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ const fields=new FormData(form);
+ const button=$("login-submit");
+ button.disabled=true;
+ $("login-status").textContent="Entrando al editor…";
+ try{
+  const result=await requestJSON("/auth/v1/token?grant_type=password",{method:"POST",headers:jsonHeaders,
+   body:JSON.stringify({email:fields.get("email"),password:fields.get("password")})});
+  if(!result?.access_token)throw Error("Supabase no devolvió una sesión válida.");
+  accessToken=result.access_token;
+  const owner=await requestJSON("/rest/v1/rpc/dravex_is_owner",{method:"POST",headers:authHeaders(),body:"{}"});
+  if(owner!==true){closeEditor();throw Error("Esta cuenta no está habilitada para editar DRAVEX.");}
+  form.reset();
+  $("login-box").hidden=true;
+  document.querySelector(".editor-shell").hidden=false;
+  render();
+  await loadPublished(true);
+ }catch(error){$("login-status").textContent=error.message;}
+ finally{button.disabled=false;}
+};
+
+</script></body></html>
